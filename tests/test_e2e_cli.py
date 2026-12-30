@@ -164,6 +164,18 @@ def test_convert_lilypond_missing_file_reports_plain_text_error_no_traceback(tmp
     assert result.stdout == ""
 
 
+def test_convert_lilypond_invalid_utf8_reports_how_to_recover(tmp_path):
+    source = tmp_path / "draft.ly"
+    source.write_bytes(b"% Caf\xe9\n")  # Latin-1 comment
+    result = _run_cli(["convert", str(source)])
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.splitlines() == [
+        f"Error: LilyPond input '{source}' is not valid UTF-8. Save it as UTF-8 and try again."
+    ]
+
+
 def test_convert_malformed_brf_reports_plain_text_error_no_traceback(tmp_path):
     brf = tmp_path / "malformed.brf"
     brf.write_text("⠶", encoding="utf-8")  # measure repeat with nothing to repeat
