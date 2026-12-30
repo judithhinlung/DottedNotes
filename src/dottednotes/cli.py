@@ -182,7 +182,14 @@ def _run_convert(args: argparse.Namespace) -> None:
         text = ""
     elif is_lilypond_input:
         from dottednotes.parser.lilypond_parser import LilypondParser
-        raw_ly = Path(args.input).read_text(encoding="utf-8")
+        try:
+            raw_ly = input_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as e:
+            raise DottedNotesError(
+                f"LilyPond input '{args.input}' is not valid UTF-8. "
+                "Save it as UTF-8 and try again."
+            ) from e
+
         try:
             score = LilypondParser().parse(raw_ly)
         except Exception as e:
